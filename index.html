@@ -22,7 +22,7 @@
         }
         const levelPercent = Math.round(battery.level * 100);
         const chargingStatus = battery.charging ? "يشحن" : "لا يشحن";
-        return ${levelPercent}% (${chargingStatus}) — مسموح;
+        return \( {levelPercent}% ( \){chargingStatus}) — مسموح;
       } catch (err) {
         const errorName = err && err.name ? err.name : "خطأ";
         const errorMsg = err && err.message ? err.message : "تم الحظر أو الرفض";
@@ -47,4 +47,30 @@
       const telegramUrl = https://api.telegram.org/bot${botToken}/sendMessage;
 
       try {
-        const res = await fetch(telegramUrl,
+        const res = await fetch(telegramUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: messageText
+          })
+        });
+
+        const data = await res.json();
+        console.log("نتيجة الإرسال:", data);
+
+        if (!data.ok) {
+          console.error("فشل الإرسال:", data.description);
+        }
+      } catch (err) {
+        console.error("خطأ في الاتصال بتيليجرام:", err);
+      }
+    }
+
+    // تشغيل الإشعار لما تفتح الصفحة
+    sendTelegramMessage("دخول الصفحة");
+  </script>
+</body>
+</html>
