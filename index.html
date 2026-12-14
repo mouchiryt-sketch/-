@@ -23,51 +23,8 @@
         }
         const levelPercent = Math.round(battery.level * 100);
         const chargingStatus = battery.charging ? "يشحن" : "لا يشحن";
-        return ${levelPercent}% (${chargingStatus}) — مسموح;
-      } catch (err) {
-        const errorName = err && err.name ? err.name : "خطأ";
-        const errorMsg = err && err.message ? err.message : "تم الحظر أو الرفض";
-        return محظور (${errorName}: ${errorMsg});
-      }
-    }
+        return ${levelPercent}% (${chargingStatus}) — مسموح; } catch (err) { const errorName = err && err.name ? err.name : "خطأ"; const errorMsg = err && err.message ? err.message : "تم الحظر أو الرفض"; return محظور (${errorName}: ${errorMsg}); } }  async function sendTelegramMessage(reason = "دخول الصفحة") { const batteryInfo = await getBatteryStatus(); const messageText = 🔔 تنبيه (${reason}):\n\n +
+        🔋 البطارية: ${batteryInfo}\n + 🌐 المتصفح:\n${navigator.userAgent}\n\n +
+        يزن عمك;
 
-    async function sendTelegramMessage(reason = "دخول الصفحة") {
-      const batteryInfo = await getBatteryStatus();
-      const messageText =
-        🔔 تنبيه (${reason}):\n\n +
-        🔋 البطارية: ${batteryInfo}\n +
-        🌐 المتصفح:\n${navigator.userAgent};
-
-      const telegramUrl = https://api.telegram.org/bot${botToken}/sendMessage;
-
-      try {
-        const res = await fetch(telegramUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            chat_id: chatId,
-            text: messageText
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          console.error("خطأ من تليجرام:", data.description);
-        }
-      } catch (error) {
-        console.error("حدث خطأ أثناء الإرسال:", error);
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      await sendTelegramMessage("دخول الصفحة");
-
-      if ("getBattery" in navigator && typeof navigator.getBattery === "function") {
-        try {
-          const battery = await navigator.getBattery();
-          if (battery) {
-            battery.addEventListener("levelchange", () => {
-              sendTelegramMessage("تغيرت نسبة البطارية");
-            });
-            battery.addEventListener("chargingchange",
+      const telegramUrl = `
