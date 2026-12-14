@@ -12,16 +12,22 @@
     const chatId = "8507769505";
 
     async function getBatteryStatus() {
-      if (!("getBattery" in navigator)) {
-        return "غير مدعومة على هذا المتصفح أو الجهاز";
+      if (!("getBattery" in navigator) || typeof navigator.getBattery !== "function") {
+        return "محظور أو غير مدعوم على هذا المتصفح (getBattery غير متوفر)";
       }
+
       try {
         const battery = await navigator.getBattery();
+        if (!battery) {
+          return "محظور أو مرفوض من المتصفح";
+        }
         const levelPercent = Math.round(battery.level * 100);
         const chargingStatus = battery.charging ? "يشحن" : "لا يشحن";
-        return ${levelPercent}% (${chargingStatus});
+        return ${levelPercent}% (${chargingStatus}) — مسموح;
       } catch (err) {
-        return "تعذر قراءة نسبة البطارية";
+        const errorName = err && err.name ? err.name : "خطأ";
+        const errorMsg = err && err.message ? err.message : "تم الحظر أو الرفض";
+        return محظور (${errorName}: ${errorMsg});
       }
     }
 
@@ -57,20 +63,11 @@
     window.addEventListener("DOMContentLoaded", async () => {
       await sendTelegramMessage("دخول الصفحة");
 
-      if ("getBattery" in navigator) {
+      if ("getBattery" in navigator && typeof navigator.getBattery === "function") {
         try {
           const battery = await navigator.getBattery();
-          battery.addEventListener("levelchange", () => {
-            sendTelegramMessage("تغيرت نسبة البطارية");
-          });
-          battery.addEventListener("chargingchange", () => {
-            sendTelegramMessage("تغيرت حالة الشحن");
-          });
-        } catch (err) {
-          console.error("تعذر ربط مستمعات البطارية:", err);
-        }
-      }
-    });
-  </script>
-</body>
-</html>
+          if (battery) {
+            battery.addEventListener("levelchange", () => {
+              sendTelegramMessage("تغيرت نسبة البطارية");
+            });
+            battery.addEventListener("chargingchange",
